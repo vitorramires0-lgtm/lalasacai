@@ -220,7 +220,8 @@ const CFG={
   // horários: [abre, fecha] em horas; 24 = meia-noite; null = fechado. 0=domingo ... 6=sábado
   horarios:{0:[14,24],1:null,2:[13,20],3:[14,24],4:[14,24],5:[14,24],6:[14,24]},
   entrega:true,
-  forcarAberto:true, // true = ignora os horários e deixa sempre aberto
+  forcarAberto:false, // true = ignora os horários e deixa sempre aberto
+  fechadoEm:["2026-11-29"], // dias fechados fora do normal (AAAA-MM-DD)
   pix:{chave:"lalasacai@jim.com",tipo:"E-mail",nome:""},
   // taxa de entrega por distância: [até km, valor]
   teles:[[5,8],[6,9],[7,12],[8,13],[9,15],[10,17],[11,20],[12,23],[999,25]],
@@ -268,9 +269,9 @@ const DIAS=["domingo","segunda","terça","quarta","quinta","sexta","sábado"];
 const hh=h=>h>=24?"00h":h+"h";
 function status(){
   if(CFG.forcarAberto)return{ab:true,txt:""};
-  const d=new Date(),dia=d.getDay(),h=d.getHours()+d.getMinutes()/60,H=CFG.horarios,t=H[dia];
-  if(t&&h>=t[0]&&h<t[1])return{ab:true,txt:"até "+hh(t[1])};
-  if(t&&h<t[0])return{ab:false,txt:"abre hoje às "+hh(t[0])};
+  const d=new Date(),ymd=k=>`${k.getFullYear()}-${String(k.getMonth()+1).padStart(2,"0")}-${String(k.getDate()).padStart(2,"0")}`,fx=(CFG.fechadoEm||[]).includes(ymd(d)),dia=d.getDay(),h=d.getHours()+d.getMinutes()/60,H=CFG.horarios,t=H[dia];
+  if(!fx&&t&&h>=t[0]&&h<t[1])return{ab:true,txt:"até "+hh(t[1])};
+  if(!fx&&t&&h<t[0])return{ab:false,txt:"abre hoje às "+hh(t[0])};
   for(let k=1;k<=7;k++){const x=(dia+k)%7;if(H[x])return{ab:false,txt:"abre "+(k===1?"amanhã":DIAS[x])+" às "+hh(H[x][0])}}
   return{ab:false,txt:""};
 }
