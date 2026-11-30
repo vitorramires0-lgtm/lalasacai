@@ -269,7 +269,7 @@ const itemPreco=i=>prodDe(i.tam).preco+i.adds.reduce((s,id)=>s+addDe(id).preco,0
 const DIAS=["domingo","segunda","terça","quarta","quinta","sexta","sábado"];
 const hh=h=>h>=24?"00h":h+"h";
 function status(){
-  if(CFG.forcarAberto)return{ab:true,txt:""};
+  if(CFG.forcarAberto||location.hash==="#teste")return{ab:true,txt:""};
   const d=new Date(),ymd=k=>`${k.getFullYear()}-${String(k.getMonth()+1).padStart(2,"0")}-${String(k.getDate()).padStart(2,"0")}`,fx=(CFG.fechadoEm||[]).includes(ymd(d)),dia=d.getDay(),h=d.getHours()+d.getMinutes()/60,H=CFG.horarios,t=H[dia];
   if(!fx&&t&&h>=t[0]&&h<t[1])return{ab:true,txt:"até "+hh(t[1])};
   if(!fx&&t&&h<t[0])return{ab:false,txt:"abre hoje às "+hh(t[0])};
