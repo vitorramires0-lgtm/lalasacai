@@ -219,7 +219,7 @@ const CFG={
   whatsapp:"5551981172525",
   // horários: [abre, fecha] em horas; 24 = meia-noite; null = fechado. 0=domingo ... 6=sábado
   horarios:{0:[14,24],1:null,2:[13,20],3:[14,24],4:[14,24],5:[14,24],6:[14,24]},
-  entrega:true,
+  entrega:false, // padrão seguro: só liga quando o config.json confirmar
   planilha:"https://script.google.com/macros/s/AKfycbyGZYfQ2FsKU2fkxGkKXzU6_iT5lZTe-f7m27wl4st6uPv_Q0GnhEj1ah-5eQvOhbrH/exec", // link do Apps Script que grava cada pedido na planilha
   forcarAberto:false, // true = ignora os horários e deixa sempre aberto
   fechadoEm:[], // dias fechados fora do normal (AAAA-MM-DD)
@@ -419,7 +419,7 @@ document.addEventListener("click",e=>{
     if(c.edit!=null){st.cart[c.edit]=it;closeOv("ov-prod");drawBag();drawBagBar();openOv("ov-bag");toast("Açaí atualizado");return}
     for(let i=0;i<c.qty;i++)st.cart.push({...it,sel:[...it.sel],adds:[...it.adds]});
     closeOv("ov-prod");drawBagBar();toast(c.qty>1?`${c.qty} açaís na sacola`:"Açaí adicionado à sacola");return}
-  if(b.id==="bag-btn"){drawBag();openOv("ov-bag");return}
+  if(b.id==="bag-btn"){drawBag();openOv("ov-bag");lerConfig();return}
   if(b.dataset.rm!=null){keepForm();st.cart.splice(+b.dataset.rm,1);drawBagBar();if(!st.cart.length){closeOv("ov-bag");return}drawBag();return}
   if(b.dataset.ed!=null){keepForm();const k=+b.dataset.ed;closeOv("ov-bag");openProd(st.cart[k].tam,k);return}
   if(b.dataset.pg){keepForm();st.pag=b.dataset.pg;drawBag();return}
@@ -452,7 +452,7 @@ document.addEventListener("click",e=>{const b=e.target.closest("button");if(!b)r
   if(b.id==="adm-sw"){salvarEntrega(!CFG.entrega)}
   if(b.id==="adm-x"){try{localStorage.removeItem(TKEY)}catch(_){}drawAdm();toast("Modo dono desativado neste aparelho")}});
 if(location.hash==="#dono"){const t=prompt("Cole a chave de acesso do GitHub (só na primeira vez):");if(t&&t.trim()){try{localStorage.setItem(TKEY,t.trim())}catch(_){}}history.replaceState(null,"",location.pathname+location.search)}
-drawAdm();lerConfig();
+drawAdm();lerConfig();setInterval(lerConfig,60000);document.addEventListener("visibilitychange",()=>{if(!document.hidden)lerConfig()});
 </script>
 </body>
 </html>
