@@ -222,6 +222,7 @@ const CFG={
   entrega:false, // padrão seguro: só liga quando o config.json confirmar
   planilha:"https://script.google.com/macros/s/AKfycbyGZYfQ2FsKU2fkxGkKXzU6_iT5lZTe-f7m27wl4st6uPv_Q0GnhEj1ah-5eQvOhbrH/exec", // link do Apps Script que grava cada pedido na planilha
   forcarAberto:false, // true = ignora os horários e deixa sempre aberto
+  ateMais:{"2026-12-05":26}, // dia com horário estendido: fecha na hora indicada (26 = 2h da manhã seguinte)
   fechadoEm:[], // dias fechados fora do normal (AAAA-MM-DD)
   pix:{chave:"lalasacai@jim.com",tipo:"E-mail",nome:""},
   // taxa de entrega por distância: [até km, valor]
@@ -273,7 +274,10 @@ const hh=h=>h>=24?"00h":h+"h";
 function status(){
   if(CFG.forcarAberto||location.hash==="#teste")return{ab:true,txt:""};
   const d=new Date(),ymd=k=>`${k.getFullYear()}-${String(k.getMonth()+1).padStart(2,"0")}-${String(k.getDate()).padStart(2,"0")}`,fx=(CFG.fechadoEm||[]).includes(ymd(d)),dia=d.getDay(),h=d.getHours()+d.getMinutes()/60,H=CFG.horarios,t=H[dia];
-  if(!fx&&t&&h>=t[0]&&h<t[1])return{ab:true,txt:"até "+hh(t[1])};
+  const ext=CFG.ateMais||{},ontem=new Date(d.getTime()-864e5),xo=ext[ymd(ontem)];
+  if(xo>24&&h<xo-24)return{ab:true,txt:"até "+hh(xo-24)};
+  const fim=ext[ymd(d)]||(t&&t[1]);
+  if(!fx&&t&&h>=t[0]&&h<fim)return{ab:true,txt:"até "+hh(fim>24?fim-24:fim)};
   if(!fx&&t&&h<t[0])return{ab:false,txt:"abre hoje às "+hh(t[0])};
   for(let k=1;k<=7;k++){const x=(dia+k)%7;if(H[x])return{ab:false,txt:"abre "+(k===1?"amanhã":DIAS[x])+" às "+hh(H[x][0])}}
   return{ab:false,txt:""};
