@@ -285,7 +285,7 @@ function status(){
 }
 function drawStatus(){
   const r=status();CFG.aberto=r.ab;const s=$("st");s.textContent=r.ab?"Aberto agora":"Fechado agora";s.classList.toggle("off",!r.ab);$("st2").textContent=r.txt?"· "+r.txt:"";
-  const hoje=new Date().getDay();$("hrs-l").innerHTML=[1,2,3,4,5,6,0].map(i=>{const t=CFG.horarios[i];return`<li class="${i===hoje?"hj":""}"><span>${DIAS[i][0].toUpperCase()+DIAS[i].slice(1)}</span><span class="m">${t?hh(t[0])+" às "+hh(t[1]):"Fechado"}</span></li>`}).join("");
+  const _d=new Date(),hoje=_d.getDay(),_k=`${_d.getFullYear()}-${String(_d.getMonth()+1).padStart(2,"0")}-${String(_d.getDate()).padStart(2,"0")}`,_ex=(CFG.extra||{})[_k],_fx=(CFG.fechadoEm||[]).includes(_k);$("hrs-l").innerHTML=[1,2,3,4,5,6,0].map(i=>{const t=i===hoje?(_fx?null:(_ex||CFG.horarios[i])):CFG.horarios[i];return`<li class="${i===hoje?"hj":""}"><span>${DIAS[i][0].toUpperCase()+DIAS[i].slice(1)}</span><span class="m">${t?hh(t[0])+" às "+hh(t[1]):"Fechado"}</span></li>`}).join("");
 }
 function drawTop(){
   drawStatus();
