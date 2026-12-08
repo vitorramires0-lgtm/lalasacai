@@ -240,6 +240,7 @@ const CFG={
     ["Leite em pó","🥛","#F1EADF"],["Leite condensado","🍶","#F6F0E4"],["Calda de caramelo","🍯","#EED9BC"],["Calda de frutas vermelhas","🍒","#EFD3D9"],
     ["Granola","🌾","#F3EAD8"],["Negresco","🍪","#E9E4EE"],["Paçoca","🥜","#F4E7D7"],["Confete","🍬","#EBDDEB"]
   ],
+  emFalta:["Abacaxi"], // complementos em falta (somem do cardápio)
   frutas:[["Banana","🍌","#FFF5CF"],["Abacaxi","🍍","#F2E7C4"]],
   frutasContamNoLimite:true,
   pagos:[
@@ -308,8 +309,8 @@ function drawProd(first){
   $("pd").innerHTML=`<div class="sh-body">
    <div class="sh-hero"><img src="data:image/jpeg;base64,${p.foto}" alt=""><button class="x" data-x="ov-prod" aria-label="Fechar">×</button></div>
    <div class="sh-head"><h3 id="pd-name">${esc(p.nome)}</h3><div class="pr m">${fmt(p.preco)}</div><p>${esc(p.desc)}</p></div>
-   <div class="grp"><div class="grp-h"><span><b>Complementos grátis</b><small>Escolha de 1 até ${p.limite}${CFG.frutasContamNoLimite?" (frutas contam)":""}</small></span>${reqPill}</div>${CFG.gratis.map(optG).join("")}</div>
-   <div class="grp"><div class="grp-h"><span><b>Frutas</b><small>${CFG.frutasContamNoLimite?"Contam no limite de complementos":"Grátis, fora do limite"}</small></span><span class="pill cnt">Grátis</span></div>${CFG.frutas.map(optG).join("")}</div>
+   <div class="grp"><div class="grp-h"><span><b>Complementos grátis</b><small>Escolha de 1 até ${p.limite}${CFG.frutasContamNoLimite?" (frutas contam)":""}</small></span>${reqPill}</div>${CFG.gratis.filter(x=>!(CFG.emFalta||[]).includes(x[0])).map(optG).join("")}</div>
+   <div class="grp"><div class="grp-h"><span><b>Frutas</b><small>${CFG.frutasContamNoLimite?"Contam no limite de complementos":"Grátis, fora do limite"}</small></span><span class="pill cnt">Grátis</span></div>${CFG.frutas.filter(x=>!(CFG.emFalta||[]).includes(x[0])).map(optG).join("")}</div>
    <div class="grp"><div class="grp-h"><span><b>Adicionais pagos</b><small>Turbine o seu açaí</small></span><span class="pill cnt">Opcional</span></div>
     ${CFG.pagos.filter(a=>!a.esgotado).map(a=>{const on=c.adds.includes(a.id);return`<button class="opt" data-a="${a.id}" aria-pressed="${on}">${tile(a.nome,a.bg)}<span class="nm">${esc(a.nome)}<small><span class="p">+ ${fmt(a.preco)}</span></small></span><span class="ck"></span></button>`}).join("")}</div>
    <div class="grp obs"><label for="f-obs-i">Alguma observação?</label><textarea id="f-obs-i" rows="2" maxlength="140" placeholder="Ex.: pouco leite condensado">${esc(c.obs)}</textarea></div>
